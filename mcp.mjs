@@ -1,7 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { capabilities, invoke } from './app/tools.mjs';
 
-export const PROTOCOL_VERSION = '2024-11-05';
+export const PROTOCOL_VERSION = '2026-07-28';
+export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze([
+  '2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05',
+]);
 // Six-byte JSON escapes per permitted dossier byte, plus bounded query metadata.
 export const MAX_REQUEST_BYTES = 3001000;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -23,12 +26,13 @@ export function handle(message) {
   const result = value => ({ jsonrpc: '2.0', id: message.id, result: value });
   const params = message.params ?? {};
   if (message.method === 'initialize') {
-    if (!only(params, ['protocolVersion', 'capabilities', 'clientInfo']) || params.protocolVersion !== PROTOCOL_VERSION
+    if (!only(params, ['protocolVersion', 'capabilities', 'clientInfo'])
+      || !SUPPORTED_PROTOCOL_VERSIONS.includes(params.protocolVersion)
       || (params.capabilities !== undefined && !object(params.capabilities))
       || (params.clientInfo !== undefined && (!only(params.clientInfo, ['name', 'version'])
         || !['name', 'version'].every(key => typeof params.clientInfo[key] === 'string' && params.clientInfo[key].length <= 128))))
-      return fault(message.id, -32602, `Supported protocolVersion: ${PROTOCOL_VERSION}.`);
-    return result({ protocolVersion: PROTOCOL_VERSION, capabilities: { tools: {} },
+      return fault(message.id, -32602, `Supported protocolVersion: ${SUPPORTED_PROTOCOL_VERSIONS.join(', ')}.`);
+    return result({ protocolVersion: params.protocolVersion, capabilities: { tools: {} },
       serverInfo: { name: 'agentic-drone-dashboard', version: '0.3.4' } });
   }
   if (message.method === 'ping' || message.method === 'tools/list') {
