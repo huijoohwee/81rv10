@@ -59,8 +59,16 @@ test('MCP read-only discovery, structured errors and actual stdio transport', ()
   assert.ok(list.result.tools.every(t => t.annotations.readOnlyHint));
   assert.equal(handle({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'arm' } }).result.isError, true);
   assert.equal(handle({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
-  const child = spawnSync(process.execPath, ['mcp.mjs'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', input: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2024-11-05' } }) + '\n' });
-  assert.equal(child.status, 0); assert.equal(JSON.parse(child.stdout).result.serverInfo.name, 'agentic-drone-dashboard');
+  for (const version of ['2026-07-28', '2025-11-25', '2024-11-05']) {
+    const negotiated = handle({ jsonrpc: '2.0', id: 10, method: 'initialize', params: { protocolVersion: version } });
+    assert.equal(negotiated.result.protocolVersion, version);
+  }
+  assert.equal(handle({ jsonrpc: '2.0', id: 11, method: 'initialize', params: { protocolVersion: '1999-01-01' } }).error.code, -32602);
+  const child = spawnSync(process.execPath, ['mcp.mjs'], { cwd: new URL('..', import.meta.url), encoding: 'utf8', input: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2026-07-28' } }) + '\n' });
+  assert.equal(child.status, 0);
+  const parsed = JSON.parse(child.stdout);
+  assert.equal(parsed.result.protocolVersion, '2026-07-28');
+  assert.equal(parsed.result.serverInfo.name, 'agentic-drone-dashboard');
 });
 test('local server serves only the public shell and refuses writes', async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

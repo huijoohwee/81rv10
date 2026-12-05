@@ -26,7 +26,7 @@ if (process.argv.includes('--budgets')) {
   });
   test('consumer pins the exact owner and invokes its validator', async () => {
     const pkg = await json('package.json'), lock = await json('package-lock.json');
-    const expected = 'github:huijoohwee/agentic-os#e0ef770860905830157e64c455f0a342084b6d25';
+    const expected = 'https://codeload.github.com/huijoohwee/agentic-os/tar.gz/b1c7ec9f31d66d5fe0514c49bdc82a7b179b675e';
     assert.equal(pkg.devDependencies['agentic-os'], expected);
     assert.equal(lock.packages[''].devDependencies['agentic-os'], expected);
     assert.match(pkg.scripts.check, /node_modules\/agentic-os\/bin\/agentic-os-validation\.mjs run$/u);
