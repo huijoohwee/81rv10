@@ -9,16 +9,21 @@
   "scripts": {
     "setup": "agentic-os setup",
     "doctor": "agentic-os doctor",
-    "release:common": "agentic-os-release-common --",
+    "release:common": "agentic-os release-common",
     "check": "node node_modules/agentic-os/bin/agentic-os-validation.mjs run",
     "check:plan": "node node_modules/agentic-os/bin/agentic-os-validation.mjs plan",
     "check:ci": "node node_modules/agentic-os/bin/agentic-os-validation.mjs ci",
     "test": "node --test test/*.test.mjs",
     "budgets": "node test/bootstrap.test.mjs --budgets",
     "dev": "node server.mjs",
-    "mcp": "node mcp.mjs"
+    "mcp": "node mcp.mjs",
+    "lane": "agentic-os start",
+    "land": "agentic-os land",
+    "end": "agentic-os release-common complete-adlc --apply",
+    "successor": "agentic-os successor",
+    "sync:canonical": "agentic-os canonical-sync"
   },
   "devDependencies": {
-    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/1c3685e098b67f3fe66fe8bfff2c4b561f388329"
+    "agentic-os": "https://codeload.github.com/huijoohwee/agentic-os/tar.gz/b1c7ec9f31d66d5fe0514c49bdc82a7b179b675e"
   }
 }

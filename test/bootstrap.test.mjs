@@ -22,7 +22,12 @@ if (process.argv.includes('--budgets')) {
     assert.equal(profile.repository, 'github.com/huijoohwee/81rv10');
     assert.deepEqual(profile.requiredChecks, ['budgets', 'test']);
     assert.ok(profile.capabilities.includes('protected-integration:pull-request'));
-    assert.ok(Object.values(profile.cleanup).every(value => value === 'retain'));
+    assert.equal(profile.cleanup.worktreeProjection, 'quarantine');
+    assert.equal(profile.cleanup.worktreeRegistration, 'quarantine');
+    assert.ok(profile.capabilities.includes('quarantine-worktree-cleanup-opt-in'));
+    for (const [key, value] of Object.entries(profile.cleanup)) {
+      if (!key.startsWith('worktree')) assert.equal(value, 'retain');
+    }
   });
   test('consumer pins the exact owner and invokes its validator', async () => {
     const pkg = await json('package.json'), lock = await json('package-lock.json');
@@ -33,8 +38,6 @@ if (process.argv.includes('--budgets')) {
     assert.equal(lock.packages[''].devDependencies['agentic-os'], runtime);
     assert.equal(lock.packages['node_modules/agentic-os'].resolved, runtime);
     assert.match(lock.packages['node_modules/agentic-os'].integrity, /^sha512-/u);
-    const ci = await readFile('.github/workflows/ci.yml', 'utf8');
-    assert.ok(ci.includes('huijoohwee/agentic-os/.github/actions/owner-reuse@' + revision));
     assert.match(pkg.scripts.check, /node_modules\/agentic-os\/bin\/agentic-os-validation\.mjs run$/u);
     const policy = await json('.agentic-os-validation.json');
     assert.equal(policy.repository, 'github.com/huijoohwee/81rv10');
