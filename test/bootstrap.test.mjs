@@ -26,9 +26,15 @@ if (process.argv.includes('--budgets')) {
   });
   test('consumer pins the exact owner and invokes its validator', async () => {
     const pkg = await json('package.json'), lock = await json('package-lock.json');
-    const expected = 'https://codeload.github.com/huijoohwee/agentic-os/tar.gz/b1c7ec9f31d66d5fe0514c49bdc82a7b179b675e';
-    assert.equal(pkg.devDependencies['agentic-os'], expected);
-    assert.equal(lock.packages[''].devDependencies['agentic-os'], expected);
+    const runtime = pkg.devDependencies['agentic-os'];
+    const ownerArchive = /^https:\/\/codeload\.github\.com\/huijoohwee\/agentic-os\/tar\.gz\/([0-9a-f]{40})$/u;
+    const revision = runtime.match(ownerArchive)?.[1];
+    assert.ok(revision, 'Agentic OS must use an exact owner archive');
+    assert.equal(lock.packages[''].devDependencies['agentic-os'], runtime);
+    assert.equal(lock.packages['node_modules/agentic-os'].resolved, runtime);
+    assert.match(lock.packages['node_modules/agentic-os'].integrity, /^sha512-/u);
+    const ci = await readFile('.github/workflows/ci.yml', 'utf8');
+    assert.ok(ci.includes('huijoohwee/agentic-os/.github/actions/owner-reuse@' + revision));
     assert.match(pkg.scripts.check, /node_modules\/agentic-os\/bin\/agentic-os-validation\.mjs run$/u);
     const policy = await json('.agentic-os-validation.json');
     assert.equal(policy.repository, 'github.com/huijoohwee/81rv10');
