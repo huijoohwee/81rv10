@@ -23,7 +23,7 @@ jobs:
           node-version: 22
       - name: Enforce shared owner reuse
         if: github.job == 'test'
-        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@f32545f0c2feb027c988cbbdca70e7c053eaf0df
+        uses: huijoohwee/agentic-os/.github/actions/owner-reuse@27f03dc53275ad6146d910ade82076e3c9b723f4
         with:
           baseline: 59b3fc81dfb48d422163afca6c604b7f0471a49a
       - run: npm ci --ignore-scripts --no-audit --no-fund
