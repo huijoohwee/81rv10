@@ -1,6 +1,6 @@
 # 81rv10 collaboration
 
-Global SSOT is the pinned Agentic OS package `guides/SYSTEM-PROMPT-RUNTIME.md`. Read its `docs/START-WORKFLOW.md`, `docs/adlc-guidelines.md` and `docs/RELEASE-WORKFLOW.md`. Runtime/release authority remains consumer-owned.
+Global SSOT is the pinned Agentic OS package `guides/SYSTEM-PROMPT-RUNTIME.md`. Read its `docs/START-WORKFLOW.md`, `docs/adlc-runtime-rules.md` and `docs/RELEASE-WORKFLOW.md`. Runtime/release authority remains consumer-owned.
 
 Run `npm run release:common -- start <scope> --write=<paths> --plan=docs/agentic-drone-dashboard/prd-tad-adr-mvp-gtm.md --checkout-limit=1`. Work only in the returned admitted lane. Canonical is read-only outside native setup/sync. Run `npm run check:plan`, then `npm run check`, then native publication; provider handoff is not merge or deployment.
 
